@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VolatilityPlus | Synthetic Indices Trading Tools</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FFC107;
+            --primary-light: #FFECB3;
+            --primary-dark: #FFA000;
+            --secondary: #212121;
+            --secondary-light: #424242;
+            --accent: #FF5722;
+            --dark: #121212;
+            --light: #FAFAFA;
+            --text: #333333;
+            --text-light: #757575;
+            --card-bg: #ffffff;
+            --header-bg: rgba(18, 18, 18, 0.95);
+            --success: #4CAF50;
+            --danger: #F44336;
+            --tool-card: #FFF8E1;
+            --gradient: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--header-bg);
+            color: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 25px;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        nav ul li a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary);
+            transition: width 0.3s;
+        }
+
+        nav ul li a:hover:after {
+            width: 100%;
+        }
+
+        nav ul li a:hover {
+            color: var(--primary);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: var(--dark);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(to right, var(--dark), var(--secondary-light));
+            color: white;
+            padding: 100px 0 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxkZWZzPjxwYXR0ZXJuIGlkPSJwYXR0ZXJuIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHBhdHRlcm5UcmFuc2Zvcm09InJvdGF0ZSgzMCkiPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjAuNSIgZmlsbD0iI0ZGMEEwMCIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNwYXR0ZXJuKSIgb3BhY2l0eT0iMC4wNSIvPjwvc3ZnPg==');
+            opacity: 0.1;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            opacity: 0.9;
+        }
+
+        /* Trading Pairs */
+        .trading-pairs {
+            background-color: var(--dark);
+            color: white;
+            padding: 25px 0;
+            overflow-x: auto;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .pairs-container {
+            display: flex;
+            gap: 15px;
+            padding: 10px 0;
+        }
+
+        .pair {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            min-width: 200px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .pair:hover {
+            transform: translateY(-3px);
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .pair i {
+            margin-right: 12px;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .pair-info {
+            flex: 1;
+        }
+
+        .pair-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .pair-price {
+            font-size: 1rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .pair-change {
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .positive {
+            background-color: rgba(76, 175, 80, 0.15);
+            color: var(--success);
+        }
+
+        .negative {
+            background-color: rgba(244, 67, 54, 0.15);
+            color: var(--danger);
+        }
+
+        /* Platform Features */
+        .features {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--dark);
+            position: relative;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--gradient);
+            margin: 15px auto;
+            border-radius: 2px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 35px 30px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            text-align: center;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 2rem;
+            color: var(--primary-dark);
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 1.3rem;
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        /* Trading Tools Section */
+        .trading-tools {
+            background-color: var(--light);
+            padding: 80px 0;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .tool-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 35px 30px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gradient);
+        }
+
+        .tool-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .tool-icon {
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+        }
+
+        .tool-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 1.4rem;
+        }
+
+        .tool-card ul {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .tool-card ul li {
+            margin-bottom: 10px;
+            padding-left: 22px;
+            position: relative;
+        }
+
+        .tool-card ul li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .price-tag {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 25px 0;
+        }
+
+        /* Signals Section */
+        .signals {
+            padding: 80px 0;
+            background-color: #f8f9fa;
+        }
+
+        .signal-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .signal-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .signal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .signal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .signal-type {
+            background-color: var(--primary);
+            color: var(--dark);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .signal-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        /* Testimonials */
+        .testimonials {
+            background: linear-gradient(to right, var(--dark), var(--secondary-light));
+            color: white;
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .testimonials:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxkZWZzPjxwYXR0ZXJuIGlkPSJwYXR0ZXJuIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHBhdHRlcm5UcmFuc2Zvcm09InJvdGF0ZSgzMCkiPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjAuNSIgZmlsbD0iI0ZGMEEwMCIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNwYXR0ZXJuKSIgb3BhY2l0eT0iMC4wNSIvPjwvc3ZnPg==');
+            opacity: 0.1;
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .testimonial-card {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 30px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .testimonial-card:before {
+            content: '"';
+            font-size: 5rem;
+            color: var(--primary);
+            opacity: 0.2;
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            line-height: 1;
+        }
+
+        .testimonial-text {
+            margin-bottom: 25px;
+            font-style: italic;
+            position: relative;
+            z-index: 1;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 80px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+
+        .footer-column h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 30px;
+            height: 3px;
+            background: var(--primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-column ul li a {
+            color: #d1d5db;
+            text-decoration: none;
+            transition: color 0.3s;
+            display: inline-block;
+        }
+
+        .footer-column ul li a:hover {
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-icons a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .social-icons a:hover {
+            background: var(--primary);
+            color: var(--dark);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 35px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: var(--shadow-hover);
+            position: relative;
+            animation: modalFadeIn 0.3s;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--dark);
+        }
+
+        .modal-title {
+            margin-bottom: 25px;
+            color: var(--dark);
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.2);
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid var(--primary);
+            width: 25px;
+            height: 25px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                margin-top: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 5px 10px;
+            }
+            
+            .hero {
+                padding: 80px 0 60px;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .features-grid,
+            .tools-grid,
+            .signal-cards,
+            .testimonial-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>VolatilityPlus</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link" data-target="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-target="tools">Trading Tools</a></li>
+                    <li><a href="#" class="nav-link" data-target="signals">Signals</a></li>
+                    <li><a href="#" class="nav-link" data-target="eas">Expert Advisors</a></li>
+                    <li><a href="#" class="nav-link" data-target="support">Support</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <button class="btn btn-outline" id="loginBtn"><i class="fas fa-sign-in-alt"></i>Login</button>
+                <button class="btn btn-primary" id="registerBtn"><i class="fas fa-user-plus"></i>Register</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Advanced Tools for Synthetic Indices Trading</h1>
+            <p>Professional trading tools, signals, and expert advisors for Boom & Crash and Jump indices</p>
+            <button class="btn btn-primary" id="startTradingBtn"><i class="fas fa-rocket"></i>Get Started Today</button>
+        </div>
+    </section>
+
+    <!-- Trading Pairs -->
+    <section class="trading-pairs">
+        <div class="container">
+            <div class="pairs-container">
+                <div class="pair">
+                    <i class="fas fa-bolt"></i>
+                    <div class="pair-info">
+                        <div class="pair-name">Volatility 75 (VIX)</div>
+                        <div class="pair-price" id="vix-price">Loading...</div>
+                    </div>
+                    <div class="pair-change" id="vix-change">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+                <div class="pair">
+                    <i class="fas fa-bolt"></i>
+                    <div class="pair-info">
+                        <div class="pair-name">Boom 1000 Index</div>
+                        <div class="pair-price" id="boom-price">Loading...</div>
+                    </div>
+                    <div class="pair-change" id="boom-change">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+                <div class="pair">
+                    <i class="fas fa-bolt"></i>
+                    <div class="pair-info">
+                        <div class="pair-name">Crash 1000 Index</div>
+                        <div class="pair-price" id="crash-price">Loading...</div>
+                    </div>
+                    <div class="pair-change" id="crash-change">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+                <div class="pair">
+                    <i class="fas fa-chart-line"></i>
+                    <div class="pair-info">
+                        <div class="pair-name">Jump 50 Index</div>
+                        <div class="pair-price" id="jump50-price">Loading...</div>
+                    </div>
+                    <div class="pair-change" id="jump50-change">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+                <div class="pair">
+                    <i class="fas fa-chart-line"></i>
+                    <div class="pair-info">
+                        <div class="pair-name">Jump 75 Index</div>
+                        <div class="pair-price" id="jump75-price">Loading...</div>
+                    </div>
+                    <div class="pair-change" id="jump75-change">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Features -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Why Choose Our Tools</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>Advanced Expert Advisors</h3>
+                    <p>Our EAs are specifically designed for synthetic indices with adaptive algorithms that adjust to market volatility.</p>
+                    <button class="btn btn-outline">Learn More</button>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>Real-time Signals</h3>
+                    <p>Get accurate trading signals with detailed entry, stop loss, and take profit levels for Boom & Crash indices.</p>
+                    <button class="btn btn-outline">View Signals</button>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3>Custom Indicators</h3>
+                    <p>Specialized indicators that help identify volatility patterns and potential crash/boom moments.</p>
+                    <button class="btn btn-outline">Explore Tools</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trading Tools Section -->
+    <section class="trading-tools">
+        <div class="container">
+            <h2 class="section-title">Premium Trading Tools</h2>
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>Volatility EA Pro</h3>
+                    <p>Advanced expert advisor designed specifically for Boom & Crash indices with adaptive algorithms.</p>
+                    <ul>
+                        <li>Auto risk management</li>
+                        <li>Multiple timeframe support</li>
+                        <li>News filter included</li>
+                        <li>24/7 trading capability</li>
+                    </ul>
+                    <div class="price-tag">$249</div>
+                    <button class="btn btn-primary purchase-btn" data-product="Volatility EA Pro"><i class="fas fa-shopping-cart"></i>Purchase Now</button>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fas fa-chart-area"></i>
+                    </div>
+                    <h3>Boom & Crash Indicator</h3>
+                    <p>Predict potential boom and crash movements with our proprietary indicator.</p>
+                    <ul>
+                        <li>Early warning signals</li>
+                        <li>Customizable alerts</li>
+                        <li>Multiple timeframes</li>
+                        <li>Visual & audio alerts</li>
+                    </ul>
+                    <div class="price-tag">$149</div>
+                    <button class="btn btn-primary purchase-btn" data-product="Boom & Crash Indicator"><i class="fas fa-shopping-cart"></i>Purchase Now</button>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>Signal Service Premium</h3>
+                    <p>Get daily signals for synthetic indices with detailed analysis and entry points.</p>
+                    <ul>
+                        <li>5-7 signals daily</li>
+                        <li>80%+ accuracy rate</li>
+                        <li>Detailed analysis</li>
+                        <li>24/7 support</li>
+                    </ul>
+                    <div class="price-tag">$99/month</div>
+                    <button class="btn btn-primary purchase-btn" data-product="Signal Service Premium"><i class="fas fa-shopping-cart"></i>Subscribe Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Signals Section -->
+    <section class="signals">
+        <div class="container">
+            <h2 class="section-title">Recent Trading Signals</h2>
+            <div class="signal-cards">
+                <div class="signal-card">
+                    <div class="signal-header">
+                        <h3>BOOM 1000</h3>
+                        <span class="signal-type">BUY</span>
+                    </div>
+                    <p>Strong bullish momentum detected with volatility expansion pattern.</p>
+                    <div class="signal-meta">
+                        <span>Entry: 15,200</span>
+                        <span>SL: 14,900</span>
+                    </div>
+                    <div class="signal-meta">
+                        <span>TP: 16,000</span>
+                        <span>Result: +800 pts</span>
+                    </div>
+                    <button class="btn btn-outline" style="margin-top: 20px; width: 100%;"><i class="fas fa-chart-line"></i>View Details</button>
+                </div>
+                <div class="signal-card">
+                    <div class="signal-header">
+                        <h3>CRASH 1000</h3>
+                        <span class="signal-type">SELL</span>
+                    </div>
+                    <p>Overbought conditions detected with divergence on momentum indicator.</p>
+                    <div class="signal-meta">
+                        <span>Entry: 8,500</span>
+                        <span>SL: 8,800</span>
+                    </div>
+                    <div class="signal-meta">
+                        <span>TP: 7,900</span>
+                        <span>Result: +600 pts</span>
+                    </div>
+                    <button class="btn btn-outline" style="margin-top: 20px; width: 100%;"><i class="fas fa-chart-line"></i>View Details</button>
+                </div>
+                <div class="signal-card">
+                    <div class="signal-header">
+                        <h3>JUMP 75</h3>
+                        <span class="signal-type">BUY</span>
+                    </div>
+                    <p>Breakout from consolidation pattern with increasing volume.</p>
+                    <div class="signal-meta">
+                        <span>Entry: 550.40</span>
+                        <span>SL: 535.20</span>
+                    </div>
+                    <div class="signal-meta">
+                        <span>TP: 585.00</span>
+                        <span>Result: +34.6 pts</span>
+                    </div>
+                    <button class="btn btn-outline" style="margin-top: 20px; width: 100%;"><i class="fas fa-chart-line"></i>View Details</button>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn btn-primary"><i class="fas fa-list"></i>View All Signals</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="container">
+            <h2 class="section-title" style="color: white;">What Our Traders Say</h2>
+            <div class="testimonial-grid">
+                <div class="testimonial-card">
+                    <div class="testimonial-text">
+                        The Volatility EA has completely transformed my trading. I've seen a 35% increase in profitability since I started using it for Boom & Crash indices.
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">MJ</div>
+                        <div>
+                            <h4>Michael Johnson</h4>
+                            <p>Professional Trader</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-text">
+                        The signals service is incredibly accurate. I've been able to consistently profit from synthetic indices thanks to their detailed analysis and precise entry points.
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">SR</div>
+                        <div>
+                            <h4>Sarah Williams</h4>
+                            <p>Day Trader</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn btn-primary"><i class="fas fa-star"></i>Share Your Experience</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>VolatilityPlus</h3>
+                    <p>Professional trading tools and signals for synthetic indices trading.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-telegram"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Trading Tools</h3>
+                    <ul>
+                        <li><a href="#">Expert Advisors</a></li>
+                        <li><a href="#">Trading Indicators</a></li>
+                        <li><a href="#">Signal Services</a></li>
+                        <li><a href="#">Volume Tools</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">Market Analysis</a></li>
+                        <li><a href="#">Trading Strategies</a></li>
+                        <li><a href="#">Video Tutorials</a></li>
+                        <li><a href="#">Market News</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 VolatilityPlus. All rights reserved. Trading synthetic indices involves significant risk of loss.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 class="modal-title">Login to Your Account</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-sign-in-alt"></i>Login</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px;">
+                <a href="#" style="color: var(--primary);">Forgot your password?</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 class="modal-title">Create Account</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-user-plus"></i>Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div class="modal" id="purchaseModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 class="modal-title" id="purchaseTitle">Purchase Product</h2>
+            <div id="purchaseContent">
+                <p>You are purchasing: <strong id="productName"></strong></p>
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod" class="form-group input">
+                        <option value="credit">Credit Card</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="crypto">Cryptocurrency</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" id="completePurchase"><i class="fas fa-check-circle"></i>Complete Purchase</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Trading Modal -->
+    <div class="modal" id="startTradingModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 class="modal-title">Start Trading Today</h2>
+            <p>Choose a plan that works best for your trading needs:</p>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" id="basicPlan"><i class="fas fa-box"></i>Basic Tools Package ($99)</button>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" id="proPlan"><i class="fas fa-crown"></i>Pro Trader Suite ($249)</button>
+            <button class="btn btn-outline" style="width: 100%; margin-top: 10px;" id="signalPlan"><i class="fas fa-bell"></i>Signals Only ($49/month)</button>
+        </div>
+    </div>
+
+    <script>
+        // Modal functionality
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const startTradingBtn = document.getElementById('startTradingBtn');
+        const loginModal = document.getElementById('loginModal');
+        const registerModal = document.getElementById('registerModal');
+        const startTradingModal = document.getElementById('startTradingModal');
+        const purchaseModal = document.getElementById('purchaseModal');
+        const closeModalButtons = document.querySelectorAll('.close-modal');
+        const purchaseButtons = document.querySelectorAll('.purchase-btn');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        // Show modals
+        loginBtn.addEventListener('click', () => {
+            loginModal.style.display = 'flex';
+        });
+
+        registerBtn.addEventListener('click', () => {
+            registerModal.style.display = 'flex';
+        });
+
+        startTradingBtn.addEventListener('click', () => {
+            startTradingModal.style.display = 'flex';
+        });
+
+        purchaseButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const productName = button.getAttribute('data-product');
+                document.getElementById('productName').textContent = productName;
+                purchaseModal.style.display = 'flex';
+            });
+        });
+
+        // Navigation links
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = link.getAttribute('data-target');
+                alert(`Navigating to ${target} section...`);
+                // In a real implementation, this would scroll to the section
+            });
+        });
+
+        // Close modals
+        closeModalButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                loginModal.style.display = 'none';
+                registerModal.style.display = 'none';
+                startTradingModal.style.display = 'none';
+                purchaseModal.style.display = 'none';
+            });
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === loginModal) loginModal.style.display = 'none';
+            if (e.target === registerModal) registerModal.style.display = 'none';
+            if (e.target === startTradingModal) startTradingModal.style.display = 'none';
+            if (e.target === purchaseModal) purchaseModal.style.display = 'none';
+        });
+
+        // Form submissions
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Login functionality would be implemented here.');
+            loginModal.style.display = 'none';
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Registration functionality would be implemented here.');
+            registerModal.style.display = 'none';
+        });
+
+        document.getElementById('completePurchase').addEventListener('click', () => {
+            alert('Purchase completed successfully!');
+            purchaseModal.style.display = 'none';
+        });
+
+        document.getElementById('basicPlan').addEventListener('click', () => {
+            alert('Basic plan selected. Redirecting to payment...');
+            startTradingModal.style.display = 'none';
+        });
+
+        document.getElementById('proPlan').addEventListener('click', () => {
+            alert('Pro plan selected. Redirecting to payment...');
+            startTradingModal.style.display = 'none';
+        });
+
+        document.getElementById('signalPlan').addEventListener('click', () => {
+            alert('Signals plan selected. Redirecting to payment...');
+            startTradingModal.style.display = 'none';
+        });
+
+        // Real-time price updates for synthetic indices
+        function updatePrices() {
+            // Simulate fetching real prices from broker APIs
+            const indices = [
+                { id: 'vix', name: 'Volatility 75 Index', base: 450000, volatility: 8000 },
+                { id: 'boom', name: 'Boom 1000 Index', base: 15405, volatility: 80 },
+                { id: 'crash', name: 'Crash 1000 Index', base: 8210, volatility: 70 },
+                { id: 'jump50', name: 'Jump 50 Index', base: 3485, volatility: 40 },
+                { id: 'jump75', name: 'Jump 75 Index', base: 12500, volatility: 100 }
+            ];
+            
+            indices.forEach(index => {
+                // Generate realistic price movement based on volatility
+                const change = (Math.random() - 0.5) * index.volatility;
+                const newPrice = index.base + change;
+                const percentChange = (change / index.base) * 100;
+                
+                // Update price display
+                const priceElement = document.getElementById(`${index.id}-price`);
+                const changeElement = document.getElementById(`${index.id}-change`);
+                
+                priceElement.textContent = newPrice.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                changeElement.textContent = (percentChange > 0 ? '+' : '') + percentChange.toFixed(2) + '%';
+                
+                // Update color
+                if (percentChange > 0) {
+                    changeElement.className = 'pair-change positive';
+                } else {
+                    changeElement.className = 'pair-change negative';
+                }
+            });
+        }
+
+        // Initial update and set interval for continuous updates
+        updatePrices();
+        setInterval(updatePrices, 3000);
+
+        // Make all buttons interactive
+        document.querySelectorAll('button').forEach(button => {
+            if (!button.hasAttribute('data-loaded')) {
+                button.addEventListener('click', function() {
+                    if (!this.getAttribute('data-action-handled')) {
+                        this.style.opacity = '0.8';
+                        setTimeout(() => {
+                            this.style.opacity = '1';
+                        }, 150);
+                    }
+                });
+                button.setAttribute('data-loaded', 'true');
+            }
+        });
+    </script>
+</body>
+</html>
